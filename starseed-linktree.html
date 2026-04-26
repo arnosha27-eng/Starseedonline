@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Starseed Online</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Raleway:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+  min-height:100vh;
+  font-family:'Raleway',sans-serif;
+  overflow-x:hidden;
+  background:#080614;
+}
+
+.bg{
+  position:fixed;inset:0;
+  background-image:url('https://github.com/arnosha27-eng/VAdesk/blob/main/Desk.png?raw=true');
+  background-size:cover;background-position:center;
+  z-index:0;
+}
+
+.overlay{
+  position:fixed;inset:0;
+  background:linear-gradient(180deg,
+    rgba(8,6,20,0.82) 0%,
+    rgba(172,109,190,0.18) 30%,
+    rgba(0,206,209,0.08) 60%,
+    rgba(8,6,20,0.88) 100%
+  );
+  z-index:1;
+}
+
+canvas#stars{position:fixed;inset:0;z-index:2;pointer-events:none;}
+
+.shooting-star{
+  position:fixed;
+  width:3px;height:3px;
+  border-radius:50%;
+  background:#fff;
+  z-index:2;
+  pointer-events:none;
+  box-shadow:0 0 6px 2px rgba(0,206,209,0.8);
+}
+
+.container{
+  position:relative;z-index:3;
+  max-width:460px;margin:0 auto;
+  padding:36px 18px 64px;
+  display:flex;flex-direction:column;
+  align-items:center;gap:14px;
+}
+
+/* ─── PROFILE ─── */
+.profile{text-align:center;margin-bottom:4px;}
+
+.profile-ring-wrap{
+  width:96px;height:96px;margin:0 auto 16px;
+  position:relative;
+}
+.profile-ring-wrap svg{
+  position:absolute;inset:0;
+  animation:spin-slow 12s linear infinite;
+}
+.profile-avatar{
+  position:absolute;inset:6px;
+  border-radius:50%;
+  background:radial-gradient(135deg,#1c0928,#0d1a2e);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Cinzel',serif;font-size:30px;
+  background:#0d0d1e;
+  border:1px solid rgba(172,109,190,0.4);
+}
+
+.brand-name{
+  font-family:'Cinzel',serif;font-size:22px;font-weight:700;
+  color:#fff;letter-spacing:3px;
+  text-shadow:0 0 24px rgba(172,109,190,0.7),0 0 48px rgba(172,109,190,0.3);
+}
+.brand-tagline{
+  font-size:11px;color:rgba(255,255,255,0.45);
+  font-weight:400;letter-spacing:2.5px;text-transform:uppercase;margin-top:7px;
+}
+
+/* ─── CARDS ─── */
+.glass-card{
+  width:100%;
+  background:rgba(255,255,255,0.04);
+  backdrop-filter:blur(24px);
+  -webkit-backdrop-filter:blur(24px);
+  border-radius:20px;
+  padding:18px 20px;
+  position:relative;overflow:hidden;
+}
+.card-glow-top{
+  position:absolute;top:0;left:0;right:0;height:1.5px;
+  background:linear-gradient(90deg,transparent,#AC6DBE,#00CED1,transparent);
+}
+.card-glow-bottom{
+  position:absolute;bottom:0;left:0;right:0;height:1.5px;
+  background:linear-gradient(90deg,transparent,#00CED1,#AC6DBE,transparent);
+}
+
+/* Clock card */
+.clock-card{border:1px solid rgba(172,109,190,0.22);}
+.clock-inner{display:flex;justify-content:space-between;align-items:center;}
+.date-block .lbl{
+  font-size:10px;letter-spacing:2px;text-transform:uppercase;
+  color:rgba(255,255,255,0.35);margin-bottom:5px;
+}
+.date-block .date-val{
+  font-family:'Cinzel',serif;font-size:13px;
+  color:rgba(255,255,255,0.75);letter-spacing:0.5px;
+}
+.date-block .loc-val{
+  font-size:11px;color:rgba(0,206,209,0.7);margin-top:4px;
+  letter-spacing:0.5px;min-height:16px;
+}
+.time-block{text-align:right;}
+.time-big{
+  font-family:'Cinzel',serif;font-size:32px;font-weight:700;
+  color:#fff;letter-spacing:3px;line-height:1;
+  text-shadow:0 0 20px rgba(0,206,209,0.5);
+}
+.time-big .secs{font-size:18px;color:#00CED1;}
+.time-ampm{
+  font-size:11px;color:rgba(255,255,255,0.4);
+  letter-spacing:2px;text-transform:uppercase;
+  margin-top:4px;text-align:right;
+}
+
+/* Planetary hour card */
+.planet-card{
+  border:1px solid rgba(172,109,190,0.30);
+  text-align:center;
+}
+.planet-card .lbl{
+  font-size:10px;letter-spacing:2.5px;text-transform:uppercase;
+  color:rgba(255,255,255,0.4);margin-bottom:10px;
+}
+.planet-symbol{
+  font-size:48px;line-height:1;margin-bottom:4px;
+  display:inline-block;
+  filter:drop-shadow(0 0 12px rgba(172,109,190,0.9));
+  animation:pulse-glow 3s ease-in-out infinite;
+}
+.planet-name{
+  font-family:'Cinzel',serif;font-size:22px;font-weight:700;
+  color:#AC6DBE;letter-spacing:3px;margin-bottom:4px;
+  text-shadow:0 0 15px rgba(172,109,190,0.5);
+}
+.hour-type{
+  font-size:11px;color:#00CED1;letter-spacing:1.5px;
+  text-transform:uppercase;margin-bottom:14px;
+}
+.focus-block{
+  border-top:1px solid rgba(255,255,255,0.08);
+  padding-top:13px;
+}
+.focus-label{
+  font-size:10px;letter-spacing:2px;text-transform:uppercase;
+  color:rgba(0,206,209,0.7);margin-bottom:5px;
+}
+.focus-text{
+  font-size:13px;color:rgba(255,255,255,0.82);line-height:1.65;
+  font-weight:300;
+}
+
+/* Moon card */
+.moon-card{
+  border:1px solid rgba(0,206,209,0.22);
+  display:flex;align-items:center;gap:16px;
+}
+.moon-glyph-big{
+  font-size:44px;line-height:1;flex-shrink:0;
+  filter:drop-shadow(0 0 10px rgba(0,206,209,0.7));
+  animation:float 4s ease-in-out infinite;
+}
+.moon-info{flex:1;}
+.moon-info .lbl{
+  font-size:10px;letter-spacing:2px;text-transform:uppercase;
+  color:rgba(255,255,255,0.35);margin-bottom:5px;
+}
+.moon-sign{
+  font-family:'Cinzel',serif;font-size:18px;font-weight:600;
+  color:#00CED1;letter-spacing:1px;margin-bottom:3px;
+}
+.moon-sign-desc{font-size:12px;color:rgba(255,255,255,0.55);line-height:1.5;}
+.moon-zodiac-glyph{
+  font-size:28px;color:rgba(0,206,209,0.6);flex-shrink:0;
+}
+
+/* Divider */
+.divider{
+  width:100%;display:flex;align-items:center;gap:12px;margin:2px 0;
+}
+.divider::before,.divider::after{
+  content:'';flex:1;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(172,109,190,0.35),transparent);
+}
+.divider span{
+  font-size:10px;letter-spacing:3px;text-transform:uppercase;
+  color:rgba(255,255,255,0.3);white-space:nowrap;
+}
+
+/* ─── LINK BUTTONS ─── */
+.link-btn{
+  width:100%;
+  display:flex;align-items:center;gap:14px;
+  background:rgba(255,255,255,0.05);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,0.10);
+  border-radius:15px;
+  padding:13px 16px;
+  text-decoration:none;color:#fff;
+  font-family:'Raleway',sans-serif;font-size:14px;font-weight:500;
+  letter-spacing:0.5px;
+  transition:all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  cursor:pointer;position:relative;overflow:hidden;
+}
+.link-btn::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(110deg,rgba(172,109,190,0.13),rgba(0,206,209,0.09));
+  opacity:0;transition:opacity 0.3s;border-radius:inherit;
+}
+.link-btn:hover{
+  border-color:rgba(172,109,190,0.55);
+  transform:translateY(-2px) scale(1.012);
+  box-shadow:0 10px 35px rgba(172,109,190,0.22),0 0 0 1px rgba(172,109,190,0.15);
+}
+.link-btn:hover::before{opacity:1;}
+.link-btn:active{transform:translateY(1px) scale(0.99);}
+
+.link-icon{
+  width:38px;height:38px;border-radius:11px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;flex-shrink:0;
+  transition:transform 0.3s;
+}
+.link-btn:hover .link-icon{transform:scale(1.15);}
+
+.link-label{flex:1;}
+.link-sublabel{
+  display:block;font-size:10px;color:rgba(255,255,255,0.38);
+  letter-spacing:0.5px;margin-top:1px;
+}
+.link-arrow{
+  font-size:14px;color:rgba(255,255,255,0.3);
+  transition:transform 0.3s,color 0.3s;
+}
+.link-btn:hover .link-arrow{transform:translateX(5px);color:#00CED1;}
+
+/* Icon themes */
+.btn-website .link-icon{background:rgba(172,109,190,0.22);color:#AC6DBE;}
+.btn-linkedin .link-icon{background:rgba(10,102,194,0.22);color:#70a8e0;}
+.btn-facebook .link-icon{background:rgba(24,119,242,0.18);color:#6da7f0;}
+.btn-pinterest .link-icon{background:rgba(230,0,35,0.18);color:#f07070;}
+.btn-calendly .link-icon{background:rgba(0,206,209,0.18);color:#00CED1;}
+.btn-blog .link-icon{background:rgba(255,255,255,0.10);color:rgba(255,255,255,0.75);}
+
+/* ─── FOOTER ─── */
+.footer{
+  text-align:center;font-size:10px;
+  color:rgba(255,255,255,0.2);letter-spacing:2px;
+  margin-top:6px;text-transform:uppercase;
+}
+
+/* ─── ANIMATIONS ─── */
+@keyframes spin-slow{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+@keyframes pulse-glow{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.8;transform:scale(1.07);}}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-7px);}}
+
+@keyframes fadeSlideUp{
+  from{opacity:0;transform:translateY(22px);}
+  to{opacity:1;transform:translateY(0);}
+}
+.container>*{animation:fadeSlideUp 0.65s cubic-bezier(0.22,1,0.36,1) both;}
+.container>*:nth-child(1){animation-delay:.08s}
+.container>*:nth-child(2){animation-delay:.16s}
+.container>*:nth-child(3){animation-delay:.24s}
+.container>*:nth-child(4){animation-delay:.32s}
+.container>*:nth-child(5){animation-delay:.38s}
+.container>*:nth-child(6){animation-delay:.44s}
+.container>*:nth-child(7){animation-delay:.50s}
+.container>*:nth-child(8){animation-delay:.55s}
+.container>*:nth-child(9){animation-delay:.60s}
+.container>*:nth-child(10){animation-delay:.65s}
+.container>*:nth-child(11){animation-delay:.70s}
+.container>*:nth-child(12){animation-delay:.75s}
+.container>*:nth-child(13){animation-delay:.80s}
+
+@keyframes shootingStar{
+  0%{opacity:0;transform:translate(0,0) rotate(-35deg);}
+  5%{opacity:1;}
+  80%{opacity:0.6;}
+  100%{opacity:0;transform:translate(-400px,200px) rotate(-35deg);}
+}
+</style>
+</head>
+<body>
+
+<div class="bg"></div>
+<div class="overlay"></div>
+<canvas id="stars"></canvas>
+
+<div class="container">
+
+  <!-- PROFILE -->
+  <div class="profile">
+    <div class="profile-ring-wrap">
+      <svg viewBox="0 0 96 96" width="96" height="96" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="48" cy="48" r="44" stroke="url(#ringGrad)" stroke-width="2.5" stroke-dasharray="8 5" stroke-linecap="round"/>
+        <circle cx="48" cy="4"  r="3" fill="#AC6DBE"/>
+        <circle cx="92" cy="48" r="2" fill="#00CED1"/>
+        <circle cx="48" cy="92" r="3" fill="#AC6DBE"/>
+        <circle cx="4"  cy="48" r="2" fill="#00CED1"/>
+        <defs>
+          <linearGradient id="ringGrad" x1="0" y1="0" x2="96" y2="96">
+            <stop offset="0%" stop-color="#AC6DBE"/>
+            <stop offset="50%" stop-color="#00CED1"/>
+            <stop offset="100%" stop-color="#AC6DBE"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <div class="profile-avatar">✦</div>
+    </div>
+    <div class="brand-name">Starseed Online</div>
+    <div class="brand-tagline">Virtual Assistant &amp; Business Services</div>
+  </div>
+
+  <!-- COSMIC CLOCK -->
+  <div class="glass-card clock-card">
+    <div class="card-glow-top"></div>
+    <div class="clock-inner">
+      <div class="date-block">
+        <div class="lbl">Today</div>
+        <div class="date-val" id="date-display">Loading…</div>
+        <div class="loc-val" id="loc-display">📡 Detecting location…</div>
+      </div>
+      <div class="time-block">
+        <div class="time-big"><span id="time-hm">12:00</span><span class="secs" id="time-s">:00</span></div>
+        <div class="time-ampm" id="time-ampm">AM</div>
+      </div>
+    </div>
+    <div class="card-glow-bottom"></div>
+  </div>
+
+  <!-- PLANETARY HOUR -->
+  <div class="glass-card planet-card">
+    <div class="card-glow-top"></div>
+    <div class="lbl">⟡ Current Planetary Hour</div>
+    <div class="planet-symbol" id="planet-symbol">☉</div>
+    <div class="planet-name" id="planet-name">Sun</div>
+    <div class="hour-type" id="hour-type">Day Hour 1 of 12</div>
+    <div class="focus-block">
+      <div class="focus-label">✦ Focus</div>
+      <div class="focus-text" id="focus-text">Leadership, Vitality, Career Advancement, Success</div>
+    </div>
+    <div class="card-glow-bottom"></div>
+  </div>
+
+  <!-- MOON SIGN -->
+  <div class="glass-card moon-card">
+    <div class="card-glow-top"></div>
+    <div class="moon-glyph-big">☽</div>
+    <div class="moon-info">
+      <div class="lbl">Moon Currently In</div>
+      <div class="moon-sign" id="moon-sign-name">Calculating…</div>
+      <div class="moon-sign-desc" id="moon-sign-desc"></div>
+    </div>
+    <div class="moon-zodiac-glyph" id="moon-zodiac-glyph">♈</div>
+  </div>
+
+  <!-- DIVIDER -->
+  <div class="divider"><span>Connect With Us</span></div>
+
+  <!-- LINKS -->
+  <a href="https://starseedonline.com/" target="_blank" rel="noopener" class="link-btn btn-website">
+    <div class="link-icon"><i class="fas fa-globe"></i></div>
+    <div class="link-label">
+      Website
+      <span class="link-sublabel">starseedonline.com</span>
+    </div>
+    <div class="link-arrow"><i class="fas fa-arrow-right"></i></div>
+  </a>
+
+  <a href="https://www.linkedin.com/in/starseedonline/" target="_blank" rel="noopener" class="link-btn btn-linkedin">
+    <div class="link-icon"><i class="fab fa-linkedin-in"></i></div>
+    <div class="link-label">
+      LinkedIn
+      <span class="link-sublabel">Professional Network</span>
+    </div>
+    <div class="link-arrow"><i class="fas fa-arrow-right"></i></div>
+  </a>
+
+  <a href="https://www.facebook.com/starseedonlineservice" target="_blank" rel="noopener" class="link-btn btn-facebook">
+    <div class="link-icon"><i class="fab fa-facebook-f"></i></div>
+    <div class="link-label">
+      Facebook
+      <span class="link-sublabel">Community &amp; Updates</span>
+    </div>
+    <div class="link-arrow"><i class="fas fa-arrow-right"></i></div>
+  </a>
+
+  <a href="https://www.pinterest.com/StarseedOnlineService/" target="_blank" rel="noopener" class="link-btn btn-pinterest">
+    <div class="link-icon"><i class="fab fa-pinterest-p"></i></div>
+    <div class="link-label">
+      Pinterest
+      <span class="link-sublabel">Inspiration Board</span>
+    </div>
+    <div class="link-arrow"><i class="fas fa-arrow-right"></i></div>
+  </a>
+
+  <a href="https://calendly.com/starseed-operations/discovery-call-30-min?month=2026-04" target="_blank" rel="noopener" class="link-btn btn-calendly">
+    <div class="link-icon"><i class="fas fa-calendar-check"></i></div>
+    <div class="link-label">
+      Book a Consultation
+      <span class="link-sublabel">Free 30-Min Discovery Call</span>
+    </div>
+    <div class="link-arrow"><i class="fas fa-arrow-right"></i></div>
+  </a>
+
+  <a href="https://starseedonline.com/women-led-service-businesses-blog/" target="_blank" rel="noopener" class="link-btn btn-blog">
+    <div class="link-icon"><i class="fas fa-book-open"></i></div>
+    <div class="link-label">
+      Business Journal
+      <span class="link-sublabel">Women-Led Business Blog</span>
+    </div>
+    <div class="link-arrow"><i class="fas fa-arrow-right"></i></div>
+  </a>
+
+  <div class="footer">✦ &nbsp; Starseed Online &nbsp; ✦ &nbsp; starseedonline.com &nbsp; ✦</div>
+
+</div><!-- /container -->
+
+<script>
+/* ===== STARS ===== */
+(function(){
+  const c=document.getElementById('stars'),ctx=c.getContext('2d');
+  let stars=[];
+  function resize(){c.width=window.innerWidth;c.height=window.innerHeight;}
+  resize();window.addEventListener('resize',resize);
+  for(let i=0;i<150;i++) stars.push({
+    x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+0.2,
+    speed:Math.random()*0.004+0.001,
+    phase:Math.random()*Math.PI*2,
+    color:Math.random()<0.3?[172,109,190]:Math.random()<0.5?[0,206,209]:[255,255,255]
+  });
+
+  function draw(t){
+    ctx.clearRect(0,0,c.width,c.height);
+    stars.forEach(s=>{
+      const a=0.2+0.6*Math.sin(t*s.speed*1000+s.phase);
+      ctx.beginPath();
+      ctx.arc(s.x*c.width,s.y*c.height,s.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(${s.color[0]},${s.color[1]},${s.color[2]},${a})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+
+  /* Shooting stars */
+  function shoot(){
+    const el=document.createElement('div');
+    el.className='shooting-star';
+    const sx=Math.random()*window.innerWidth;
+    const sy=Math.random()*window.innerHeight*0.5;
+    el.style.cssText=`left:${sx}px;top:${sy}px;animation:shootingStar ${1.2+Math.random()}s ease-out forwards;`;
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),2400);
+  }
+  setInterval(shoot, 4000+Math.random()*3000);
+  setTimeout(shoot,1200);
+})();
+
+/* ===== CLOCK ===== */
+function pad(n){return String(n).padStart(2,'0');}
+function updateClock(){
+  const d=new Date();
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  document.getElementById('date-display').textContent=days[d.getDay()]+', '+months[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear();
+  let h=d.getHours(),m=d.getMinutes(),s=d.getSeconds();
+  const ap=h>=12?'PM':'AM';
+  document.getElementById('time-hm').textContent=pad(h%12||12)+':'+pad(m);
+  document.getElementById('time-s').textContent=':'+pad(s);
+  document.getElementById('time-ampm').textContent=ap;
+}
+setInterval(updateClock,1000);updateClock();
+
+/* ===== ASTRONOMY UTILS ===== */
+function toR(d){return d*Math.PI/180;}
+function dateToJD(dt){
+  const Y=dt.getUTCFullYear(),M=dt.getUTCMonth()+1;
+  const D=dt.getUTCDate()+(dt.getUTCHours()+dt.getUTCMinutes()/60+dt.getUTCSeconds()/3600)/24;
+  const y=M<=2?Y-1:Y,m=M<=2?M+12:M;
+  const A=Math.floor(y/100),B=2-A+Math.floor(A/4);
+  return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+D+B-1524.5;
+}
+
+/* Moon sign via Meeus simplified */
+function getMoonSignIdx(dt){
+  const T=(dateToJD(dt)-2451545.0)/36525;
+  let L=218.3164477+481267.88123421*T;
+  const M=134.9633964+477198.8675055*T;
+  const Ms=357.5291092+35999.0502909*T;
+  const F=93.2720950+483202.0175233*T;
+  let lon=L+6.288774*Math.sin(toR(M))+1.274027*Math.sin(toR(2*L-M))
+    +0.658314*Math.sin(toR(2*L))+0.213618*Math.sin(toR(2*M))
+    -0.185116*Math.sin(toR(Ms))-0.114332*Math.sin(toR(2*F));
+  return Math.floor(((lon%360)+360)%360/30);
+}
+
+const SIGNS=[
+  {name:'Aries',       glyph:'♈',desc:'Bold energy · New beginnings · Assertive action'},
+  {name:'Taurus',      glyph:'♉',desc:'Sensuality · Stability · Material comfort'},
+  {name:'Gemini',      glyph:'♊',desc:'Communication · Curiosity · Social connections'},
+  {name:'Cancer',      glyph:'♋',desc:'Emotions · Nurturing · Home &amp; family focus'},
+  {name:'Leo',         glyph:'♌',desc:'Creativity · Confidence · Radiant self-expression'},
+  {name:'Virgo',       glyph:'♍',desc:'Clarity · Healing · Service &amp; refinement'},
+  {name:'Libra',       glyph:'♎',desc:'Balance · Harmony · Partnerships &amp; beauty'},
+  {name:'Scorpio',     glyph:'♏',desc:'Depth · Transformation · Hidden truths'},
+  {name:'Sagittarius', glyph:'♐',desc:'Expansion · Wisdom · Freedom &amp; adventure'},
+  {name:'Capricorn',   glyph:'♑',desc:'Ambition · Discipline · Long-term mastery'},
+  {name:'Aquarius',    glyph:'♒',desc:'Innovation · Community · Visionary thinking'},
+  {name:'Pisces',      glyph:'♓',desc:'Intuition · Dreams · Spiritual connection'}
+];
+
+function updateMoonSign(){
+  const s=SIGNS[getMoonSignIdx(new Date())];
+  document.getElementById('moon-sign-name').textContent=s.name;
+  document.getElementById('moon-sign-desc').innerHTML=s.desc;
+  document.getElementById('moon-zodiac-glyph').textContent=s.glyph;
+}
+updateMoonSign();
+setInterval(updateMoonSign,3600000);
+
+/* ===== PLANETARY HOURS ===== */
+// Chaldean order: Saturn(0),Jupiter(1),Mars(2),Sun(3),Venus(4),Mercury(5),Moon(6)
+const PLANETS=['Saturn','Jupiter','Mars','Sun','Venus','Mercury','Moon'];
+const P_SYMBOL={Sun:'☉',Moon:'☽',Mars:'♂',Mercury:'☿',Jupiter:'♃',Venus:'♀',Saturn:'♄'};
+const P_FOCUS={
+  Sun:     'Leadership, Vitality, Career Advancement, Success',
+  Venus:   'Love, Beauty, Creativity, Relationships, Harmony',
+  Mercury: 'Communication, Learning, Quick Decisions, Writing & Ideas',
+  Moon:    'Enhanced Intuition, Emotional Vulnerability, Soulful Conversations',
+  Saturn:  'Discipline, Structure, Long-Term Planning, Karmic Work',
+  Jupiter: 'Expansion, Abundance, Spiritual Growth, Opportunity',
+  Mars:    'Courage, Bold Action, Physical Energy, Confrontation'
+};
+// Day ruler index into PLANETS (Chaldean order) for each weekday (0=Sun…6=Sat)
+const DAY_RULERS=[3,6,2,5,1,4,0]; // Sun=Sun(3),Mon=Moon(6),Tue=Mars(2),Wed=Merc(5),Thu=Jup(1),Fri=Venus(4),Sat=Saturn(0)
+
+function applyPlanetaryHour(riseMs, setMs, nextRiseMs, prevSetMs, nowMs, todayDow){
+  let hIdx, isDay, dispNum, ruler0;
+  if(nowMs>=riseMs && nowMs<setMs){
+    isDay=true; ruler0=DAY_RULERS[todayDow];
+    const len=(setMs-riseMs)/12;
+    hIdx=Math.floor((nowMs-riseMs)/len);
+    dispNum=hIdx+1;
+  } else if(nowMs>=setMs && nowMs<nextRiseMs){
+    isDay=false; ruler0=DAY_RULERS[todayDow];
+    const len=(nextRiseMs-setMs)/12;
+    hIdx=12+Math.floor((nowMs-setMs)/len);
+    dispNum=(hIdx-12)+1;
+  } else {
+    // Pre-sunrise – yesterday's night continues
+    isDay=false;
+    const yestDow=(todayDow+6)%7; ruler0=DAY_RULERS[yestDow];
+    const len=(riseMs-prevSetMs)/12;
+    hIdx=12+Math.floor((nowMs-prevSetMs)/len);
+    dispNum=(hIdx-12)+1;
+  }
+  const planet=PLANETS[(ruler0+hIdx)%7];
+  document.getElementById('planet-symbol').textContent=P_SYMBOL[planet];
+  document.getElementById('planet-name').textContent=planet;
+  document.getElementById('hour-type').textContent=(isDay?'Day':'Night')+' Hour '+dispNum+' of 12';
+  document.getElementById('focus-text').textContent=P_FOCUS[planet];
+}
+
+/* Fetch accurate sunrise/sunset from sunrise-sunset.org API */
+async function fetchSunTimes(lat,lon,dateStr){
+  const r=await fetch(`https://api.sunrise-sunset.org/json?lat=${lat}&lng=${lon}&date=${dateStr}&formatted=0`);
+  const d=await r.json();
+  if(d.status==='OK') return {rise:new Date(d.results.sunrise).getTime(), set:new Date(d.results.sunset).getTime()};
+  return null;
+}
+
+function fmtDate(d){
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+
+async function calcPlanetaryHour(lat,lon){
+  const now=new Date();
+  const dow=now.getDay();
+  const yesterday=new Date(now); yesterday.setDate(now.getDate()-1);
+  const tomorrow=new Date(now);  tomorrow.setDate(now.getDate()+1);
+  try{
+    const [td, yd, tm] = await Promise.all([
+      fetchSunTimes(lat,lon,fmtDate(now)),
+      fetchSunTimes(lat,lon,fmtDate(yesterday)),
+      fetchSunTimes(lat,lon,fmtDate(tomorrow))
+    ]);
+    if(!td) return;
+    applyPlanetaryHour(
+      td.rise, td.set,
+      tm ? tm.rise : td.rise+86400000,
+      yd ? yd.set  : td.set -86400000,
+      now.getTime(), dow
+    );
+  } catch(e){
+    document.getElementById('hour-type').textContent='Location needed for hours';
+  }
+}
+
+/* ===== GEOLOCATION ===== */
+if(navigator.geolocation){
+  navigator.geolocation.getCurrentPosition(async function(pos){
+    const lat=pos.coords.latitude, lon=pos.coords.longitude;
+    await calcPlanetaryHour(lat,lon);
+    setInterval(()=>calcPlanetaryHour(lat,lon), 60000);
+
+    fetch('https://nominatim.openstreetmap.org/reverse?lat='+lat+'&lon='+lon+'&format=json')
+      .then(r=>r.json())
+      .then(d=>{
+        const city=d.address.city||d.address.town||d.address.village||'Your Area';
+        document.getElementById('loc-display').textContent='📍 '+city;
+      }).catch(()=>{ document.getElementById('loc-display').textContent='📍 Location detected'; });
+  }, function(){
+    document.getElementById('loc-display').textContent='📡 Enable location for accurate hours';
+    document.getElementById('hour-type').textContent='Allow location for planetary hours';
+  }, {timeout:10000});
+} else {
+  document.getElementById('loc-display').textContent='📡 Location not supported';
+}
+</script>
+</body>
+</html>
